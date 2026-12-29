@@ -7,13 +7,13 @@ use std::{fs::create_dir_all, path::PathBuf};
 #[error(transparent)]
 pub enum Error {
     /// The user can manually download the modpack zip file and place it in
-    /// `<ferium cache path>/downloaded` to mitigate this.
+    /// `<gerium cache path>/downloaded` to mitigate this.
     /// However, they will have to manually update the modpack file.
     ///
-    /// Ferium cache path:
-    /// - Windows: `%LOCALAPPDATA%/ferium/cache`
-    /// - Linux: `${XDG_CACHE_HOME}/ferium` or `~/.cache/ferium`
-    /// - MacOS: `~/Library/Caches/ferium`
+    /// gerium cache path:
+    /// - Windows: `%LOCALAPPDATA%/gerium/cache`
+    /// - Linux: `${XDG_CACHE_HOME}/gerium` or `~/.cache/gerium`
+    /// - MacOS: `~/Library/Caches/gerium`
     DistributionDenied(#[from] DistributionDeniedError),
     ModrinthError(#[from] ferinth::Error),
     CurseForgeError(#[from] furse::Error),

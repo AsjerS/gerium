@@ -2,7 +2,7 @@
 
 use crate::{
     actual_main,
-    cli::{Ferium, FilterArguments, ModpackSubCommands, Platform, ProfileSubCommands, SubCommands},
+    cli::{Gerium, FilterArguments, ModpackSubCommands, Platform, ProfileSubCommands, SubCommands},
 };
 use libium::config::structs::ModLoader;
 use std::{
@@ -12,7 +12,7 @@ use std::{
     path::PathBuf,
 };
 
-const DEFAULT: Ferium = Ferium {
+const DEFAULT: Gerium = Gerium {
     subcommand: SubCommands::Profile { subcommand: None },
     threads: None,
     parallel_tasks: 10,
@@ -21,7 +21,7 @@ const DEFAULT: Ferium = Ferium {
     config_file: None,
 };
 
-fn get_args(subcommand: SubCommands, config_file: Option<&str>) -> Ferium {
+fn get_args(subcommand: SubCommands, config_file: Option<&str>) -> Gerium {
     let running = PathBuf::from(".")
         .join("tests")
         .join("configs")
@@ -31,7 +31,7 @@ fn get_args(subcommand: SubCommands, config_file: Option<&str>) -> Ferium {
     if let Some(config_file) = config_file {
         copy(format!("./tests/configs/{config_file}.json"), &running).unwrap();
     }
-    Ferium {
+    Gerium {
         subcommand,
         config_file: Some(running),
         ..DEFAULT
