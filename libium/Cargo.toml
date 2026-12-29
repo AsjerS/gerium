@@ -38,3 +38,4 @@ thiserror = "2.0"
 base64 = "0.22"
 regex = "1.12"
 zip = "8.6"
+rustls = { version = "0.23", default-features = false, features = ["ring"] }

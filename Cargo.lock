@@ -1492,6 +1492,7 @@ dependencies = [
  "octocrab",
  "regex",
  "reqwest 0.12.28",
+ "rustls",
  "serde",
  "serde_json",
  "sha1_smol",

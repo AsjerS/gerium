@@ -13,6 +13,7 @@ use directories::{BaseDirs, ProjectDirs};
 use std::{path::PathBuf, sync::LazyLock};
 
 pub static GITHUB_API: LazyLock<octocrab::Octocrab> = LazyLock::new(|| {
+    let _ = rustls::crypto::ring::default_provider().install_default();
     let mut github = octocrab::OctocrabBuilder::new();
     if let Ok(token) = std::env::var("GITHUB_TOKEN") {
         github = github.personal_token(token);
