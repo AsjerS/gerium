@@ -1,4 +1,4 @@
-# Changelog for Ferium
+# Changelog for Gerium
 
 ## `v5.0.0`
 ### TBD
