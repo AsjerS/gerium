@@ -20,7 +20,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, ubuntu-26.04-arm, macos-latest, windows-latest]
     env:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       CARGO_TERM_COLOR: always
@@ -48,8 +48,14 @@ jobs:
         if: matrix.os == 'ubuntu-latest'
         uses: dtolnay/rust-toolchain@nightly
         with:
-          targets: x86_64-pc-windows-gnu, x86_64-unknown-linux-musl, aarch64-unknown-linux-musl
+          targets: x86_64-pc-windows-gnu, x86_64-unknown-linux-musl
           components: clippy
+
+      - name: Install Rust for Linux ARM
+        if: matrix.os == 'ubuntu-26.04-arm'
+        uses: dtolnay/rust-toolchain@nightly
+        with:
+          targets: aarch64-unknown-linux-musl
 
       - name: Install Linux dependencies
         if: matrix.os == 'ubuntu-latest'
@@ -57,16 +63,25 @@ jobs:
           sudo apt update
           sudo apt install -y gcc-mingw-w64-x86-64 musl musl-tools gcc-aarch64-linux-gnu libwayland-dev clang cmake
 
+      - name: Install Linux ARM dependencies
+        if: matrix.os == 'ubuntu-26.04-arm'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y musl musl-tools libwayland-dev cmake zip
+
       - name: Install Rust cache
         uses: Swatinem/rust-cache@v2
 
       - name: Install nextest
+        if: matrix.os != 'ubuntu-26.04-arm'
         uses: taiki-e/install-action@nextest
 
       - name: Lint code
+        if: matrix.os != 'ubuntu-26.04-arm'
         run: cargo clippy
 
       - name: Run tests
+        if: matrix.os != 'ubuntu-26.04-arm'
         run: cargo nextest run --no-default-features --no-fail-fast
 
       - name: Build macOS Intel
@@ -98,12 +113,10 @@ jobs:
           zip -r out/gerium-linux.zip -j target/x86_64-unknown-linux-musl/release/gerium
 
       - name: Build ARM Linux
-        if: matrix.os == 'ubuntu-latest'
+        if: matrix.os == 'ubuntu-26.04-arm'
         run: |
-          cargo rustc --target=aarch64-unknown-linux-musl --release -- -Clink-self-contained=yes -Clinker=rust-lld
+          cargo build --target=aarch64-unknown-linux-musl --release
           zip -r out/gerium-linux-arm64.zip -j target/aarch64-unknown-linux-musl/release/gerium
-        env:
-          CC_aarch64_unknown_linux_musl: clang
 
       - name: Build Linux nogui
         if: matrix.os == 'ubuntu-latest'
@@ -112,12 +125,10 @@ jobs:
           zip -r out/gerium-linux-nogui.zip -j target/x86_64-unknown-linux-musl/release/gerium
 
       - name: Build ARM Linux nogui
-        if: matrix.os == 'ubuntu-latest'
+        if: matrix.os == 'ubuntu-26.04-arm'
         run: |
-          cargo rustc --target=aarch64-unknown-linux-musl --release --no-default-features -- -Clink-self-contained=yes -Clinker=rust-lld 
+          cargo build --target=aarch64-unknown-linux-musl --release --no-default-features
           zip -r out/gerium-linux-arm64-nogui.zip -j target/aarch64-unknown-linux-musl/release/gerium
-        env:
-          CC_aarch64_unknown_linux_musl: clang
 
       - name: Build Windows GNU
         if: matrix.os == 'ubuntu-latest'
