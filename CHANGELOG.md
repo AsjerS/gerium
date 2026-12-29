@@ -1,11 +1,22 @@
 # Changelog for Gerium
 
 ## `v5.0.0`
-### TBD
+### 29.12.2026
 
 - **Features**
+  - Rebrand to Gerium with changed config directories and environment variables
+    - Gerium attempts to copy an existing Ferium config on the first run without modifying it
+
 - **Bug Fixes**
+  - Fix `Modrinth: error decoding response body` by updating dependencies ([#522](https://github.com/gorilla-devs/ferium/issues/522))
+  - Install ring as default rustls CryptoProvider in GITHUB_API
+
 - **Internal Changes**
+  - Remove package releasing and add permissions to release.yml
+  - Update .github/workflows versions
+  - Fix mods in tests from 1.18.2 to 26.4 to prevent them from failing
+  - Fix Clippy lint error in GitHub workflow
+  - Add separate ARM runner to build workflow to prevent errors during ARM building on x64
 
 ## `v4.7.1`
 ### 17.09.2024
