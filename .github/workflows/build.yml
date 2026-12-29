@@ -25,7 +25,7 @@ jobs:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       CARGO_TERM_COLOR: always
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Create `out/`
         run: mkdir out
 
@@ -55,8 +55,7 @@ jobs:
         if: matrix.os == 'ubuntu-latest'
         run: |
           sudo apt update
-          sudo apt install gcc-mingw-w64-x86-64 musl musl-tools gcc-aarch64-linux-gnu libwayland-dev
-          curl https://apt.llvm.org/llvm.sh | sudo bash -s 17
+          sudo apt install -y gcc-mingw-w64-x86-64 musl musl-tools gcc-aarch64-linux-gnu libwayland-dev clang cmake
 
       - name: Install Rust cache
         uses: Swatinem/rust-cache@v2
@@ -104,7 +103,7 @@ jobs:
           cargo rustc --target=aarch64-unknown-linux-musl --release -- -Clink-self-contained=yes -Clinker=rust-lld
           zip -r out/gerium-linux-arm64.zip -j target/aarch64-unknown-linux-musl/release/gerium
         env:
-          CC_aarch64_unknown_linux_musl: clang-17
+          CC_aarch64_unknown_linux_musl: clang
 
       - name: Build Linux nogui
         if: matrix.os == 'ubuntu-latest'
@@ -118,7 +117,7 @@ jobs:
           cargo rustc --target=aarch64-unknown-linux-musl --release --no-default-features -- -Clink-self-contained=yes -Clinker=rust-lld 
           zip -r out/gerium-linux-arm64-nogui.zip -j target/aarch64-unknown-linux-musl/release/gerium
         env:
-          CC_aarch64_unknown_linux_musl: clang-17
+          CC_aarch64_unknown_linux_musl: clang
 
       - name: Build Windows GNU
         if: matrix.os == 'ubuntu-latest'
@@ -127,7 +126,7 @@ jobs:
           zip -r out/gerium-windows-gnu.zip -j target/x86_64-pc-windows-gnu/release/gerium.exe
 
       - name: Upload build artefacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: binaries-${{ matrix.os }}
           path: out/gerium*.zip
