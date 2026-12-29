@@ -150,7 +150,7 @@ async fn add_modrinth() {
     assert_matches!(
         actual_main(get_args(
             SubCommands::Add {
-                identifiers: vec!["starlight".to_owned()],
+                identifiers: vec!["scalablelux".to_owned()],
                 force: false,
                 filters: FilterArguments::default(),
             },
@@ -166,7 +166,7 @@ async fn add_curseforge() {
     assert_matches!(
         actual_main(get_args(
             SubCommands::Add {
-                identifiers: vec!["591388".to_owned()],
+                identifiers: vec!["428912".to_owned()],
                 force: false,
                 filters: FilterArguments::default(),
             },
@@ -182,7 +182,7 @@ async fn add_github() {
     assert_matches!(
         actual_main(get_args(
             SubCommands::Add {
-                identifiers: vec!["CaffeineMC/sodium".to_owned()],
+                identifiers: vec!["CaffeineMC/lithium".to_owned()],
                 force: false,
                 filters: FilterArguments::default(),
             },
@@ -199,9 +199,9 @@ async fn add_all() {
         actual_main(get_args(
             SubCommands::Add {
                 identifiers: vec![
-                    "starlight".to_owned(),
-                    "591388".to_owned(),
-                    "CaffeineMC/sodium".to_owned()
+                    "scalablelux".to_owned(),
+                    "428912".to_owned(),
+                    "CaffeineMC/lithium".to_owned()
                 ],
                 force: false,
                 filters: FilterArguments::default(),
@@ -219,9 +219,9 @@ async fn already_added() {
         actual_main(get_args(
             SubCommands::Add {
                 identifiers: vec![
-                    "starlight".to_owned(),
-                    "591388".to_owned(),
-                    "CaffeineMC/sodium".to_owned()
+                    "scalablelux".to_owned(),
+                    "428912".to_owned(),
+                    "CaffeineMC/lithium".to_owned()
                 ],
                 force: false,
                 filters: FilterArguments::default(),
@@ -239,9 +239,9 @@ async fn add_all_pinned() {
         actual_main(get_args(
             SubCommands::Add {
                 identifiers: vec![
-                    "starlight:HZYU0kdg".to_owned(),
-                    "591388:6713391".to_owned(),
-                    "CaffeineMC/sodium:RA_kwDODijHac4Kh-Lc".to_owned()
+                    "scalablelux:819FoL1q".to_owned(),
+                    "428912:10183173".to_owned(),
+                    "CaffeineMC/lithium:RA_kwDODWh26841dyN5".to_owned()
                 ],
                 force: false,
                 filters: FilterArguments::default(),
@@ -259,9 +259,9 @@ async fn add_all_invalid_pins() {
         actual_main(get_args(
             SubCommands::Add {
                 identifiers: vec![
-                    "starlight:ihzX2Dvy".to_owned(),
-                    "591388:4947005".to_owned(),
-                    "CaffeineMC/sodium:kwDODijHac4Kh".to_owned()
+                    "scalablelux:819FoL1r".to_owned(),
+                    "428912:10183174".to_owned(),
+                    "CaffeineMC/lithium:kwDODijHac4Kh".to_owned()
                 ],
                 force: false,
                 filters: FilterArguments::default(),
@@ -516,9 +516,9 @@ async fn remove_name() {
         actual_main(get_args(
             SubCommands::Remove {
                 mod_names: vec![
-                    "starlight (fabric)".to_owned(),
-                    "incendium".to_owned(),
-                    "sodium".to_owned(),
+                    "scalablelux".to_owned(),
+                    "krypton".to_owned(),
+                    "lithium".to_owned(),
                 ]
             },
             Some("two_profiles_one_empty")
@@ -534,9 +534,9 @@ async fn remove_id() {
         actual_main(get_args(
             SubCommands::Remove {
                 mod_names: vec![
-                    "H8CaAYZC".to_owned(),
-                    "591388".to_owned(),
-                    "caffeinemc/sodium".to_owned(),
+                    "Ps1zyz6x".to_owned(),
+                    "428912".to_owned(),
+                    "caffeinemc/lithium".to_owned(),
                 ]
             },
             Some("two_profiles_one_empty")
@@ -560,9 +560,9 @@ async fn remove_slug() {
 
     args.subcommand = SubCommands::Remove {
         mod_names: vec![
-            "starlight".to_owned(),
-            "incendium".to_owned(),
-            "sodium".to_owned(),
+            "scalablelux".to_owned(),
+            "krypton".to_owned(),
+            "lithium".to_owned(),
         ],
     };
     assert_matches!(actual_main(args).await, Ok(()));

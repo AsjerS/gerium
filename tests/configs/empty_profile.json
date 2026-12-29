@@ -5,7 +5,7 @@
         {
             "name": "Test profile",
             "output_dir": "./tests/mods",
-            "game_version": "1.18.2",
+            "game_version": "26.4",
             "mod_loader": "Fabric",
             "mods": []
         }
