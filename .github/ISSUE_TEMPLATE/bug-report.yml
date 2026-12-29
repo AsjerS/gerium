@@ -15,7 +15,7 @@ body:
       description: How do you reproduce this bug? You can also describe how you encountered the bug if you are unsure.
       placeholder: |
         For example:
-        1. Run `ferium ...`
+        1. Run `gerium ...`
         2. ... doesn't properly change
         3. Run command again
         4. ... changes properly
@@ -37,7 +37,7 @@ body:
   - type: dropdown
     attributes:
       label: Installation Method
-      description: How did you install ferium?
+      description: How did you install gerium?
       options:
         - AUR (pacman)
         - Homebrew
@@ -56,8 +56,8 @@ body:
 
   - type: input
     attributes:
-      label: Ferium version
-      description: What is the output of `ferium --version`?
+      label: Gerium version
+      description: What is the output of `gerium --version`?
     validations:
       required: true
 

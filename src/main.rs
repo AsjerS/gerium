@@ -26,7 +26,7 @@ mod tests;
 
 use anyhow::{anyhow, bail, ensure, Context as _, Result};
 use clap::{CommandFactory, Parser};
-use cli::{Ferium, ModpackSubCommands, ProfileSubCommands, SubCommands};
+use cli::{Gerium, ModpackSubCommands, ProfileSubCommands, SubCommands};
 use colored::{ColoredString, Colorize};
 use indicatif::ProgressStyle;
 use libium::{
@@ -80,11 +80,11 @@ fn main() -> ExitCode {
         colored::control::set_virtual_terminal(true).unwrap();
     }
 
-    let cli = Ferium::parse();
+    let cli = Gerium::parse();
 
     let mut builder = tokio::runtime::Builder::new_multi_thread();
     builder.enable_all();
-    builder.thread_name("ferium-worker");
+    builder.thread_name("gerium-worker");
     if let Some(threads) = cli.threads {
         builder.worker_threads(threads);
     }
@@ -117,25 +117,25 @@ fn main() -> ExitCode {
     }
 }
 
-async fn actual_main(mut cli_app: Ferium) -> Result<()> {
+async fn actual_main(mut cli_app: Gerium) -> Result<()> {
     // The complete command should not require a config.
     // See [#139](https://github.com/gorilla-devs/ferium/issues/139) for why this might be a problem.
     if let SubCommands::Complete { shell } = cli_app.subcommand {
         clap_complete::generate(
             shell,
-            &mut Ferium::command(),
-            "ferium",
+            &mut Gerium::command(),
+            "gerium",
             &mut std::io::stdout(),
         );
         return Ok(());
     }
-    // Alias `ferium profiles` to `ferium profile list`
+    // Alias `gerium profiles` to `gerium profile list`
     if let SubCommands::Profiles = cli_app.subcommand {
         cli_app.subcommand = SubCommands::Profile {
             subcommand: Some(ProfileSubCommands::List),
         };
     }
-    // Alias `ferium modpacks` to `ferium modpack list`
+    // Alias `gerium modpacks` to `gerium modpack list`
     if let SubCommands::Modpacks = cli_app.subcommand {
         cli_app.subcommand = SubCommands::Modpack {
             subcommand: Some(ModpackSubCommands::List),
@@ -155,29 +155,51 @@ async fn actual_main(mut cli_app: Ferium) -> Result<()> {
 
     let _ = SEMAPHORE.set(Semaphore::new(cli_app.parallel_tasks));
 
-    let old_default_config_path = libium::BASE_DIRS
-        .home_dir()
-        .join(".config")
-        .join("ferium")
-        .join("config.json");
-    let config_path = &cli_app
+    let explicit_config = cli_app
         .config_file
-        .or_else(|| var_os("FERIUM_CONFIG_FILE").map(Into::into))
-        .unwrap_or({
-            #[cfg(target_os = "macos")]
-            {
-                old_default_config_path.clone()
-            }
-            #[cfg(not(target_os = "macos"))]
-            {
-                libium::PROJECT_DIRS.config_dir().join("config.json")
-            }
-        });
+        .or_else(|| var_os("GERIUM_CONFIG_FILE").map(Into::into));
+    let using_default_path = explicit_config.is_none();
 
-    // Handle old configs which may be in a different path
-    if !config_path.exists() && old_default_config_path.exists() {
-        std::fs::rename(old_default_config_path, config_path)
-            .context("Failed to relocate config file to the new path, try doing so manually.")?;
+    let config_path = &explicit_config.unwrap_or_else(|| {
+        #[cfg(target_os = "macos")]
+        {
+            libium::BASE_DIRS
+                .home_dir()
+                .join(".config")
+                .join("gerium")
+                .join("config.json")
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            libium::PROJECT_DIRS.config_dir().join("config.json")
+        }
+    });
+
+    // Copy an existing Ferium config on first run
+    if using_default_path && !config_path.exists() {
+        let old_config_paths = [
+            libium::OLD_PROJECT_DIRS.config_dir().join("config.json"),
+            libium::BASE_DIRS
+                .home_dir()
+                .join(".config")
+                .join("ferium")
+                .join("config.json"),
+        ];
+
+        if let Some(old_path) = old_config_paths.iter().find(|p| p.exists()) {
+            if let Some(parent) = config_path.parent() {
+                std::fs::create_dir_all(parent)
+                    .context("Failed to create the Gerium config directory.")?;
+            }
+            std::fs::copy(old_path, config_path).context(
+                "Failed to copy existing Ferium config to the Gerium config path, try doing so manually.",
+            )?;
+            eprintln!(
+                "Copied existing Ferium config from {} to {}",
+                old_path.display(),
+                config_path.display(),
+            );
+        }
     }
 
     let mut config = config::read_config(config_path)?;
@@ -385,7 +407,7 @@ async fn actual_main(mut cli_app: Ferium) -> Result<()> {
             }
             if default_flag {
                 println!(
-                    "{} ferium modpack help {}",
+                    "{} gerium modpack help {}",
                     "Use".yellow(),
                     "for more information about this subcommand".yellow()
                 );
@@ -456,7 +478,7 @@ async fn actual_main(mut cli_app: Ferium) -> Result<()> {
             }
             if default_flag {
                 println!(
-                    "{} ferium profile help {}",
+                    "{} gerium profile help {}",
                     "Use".yellow(),
                     "for more information about this subcommand".yellow()
                 );
@@ -493,7 +515,7 @@ async fn actual_main(mut cli_app: Ferium) -> Result<()> {
 fn get_active_profile(config: &mut Config) -> Result<&mut Profile> {
     match config.profiles.len() {
         0 => {
-            bail!("There are no profiles configured, add a profile using `ferium profile create`")
+            bail!("There are no profiles configured, add a profile using `gerium profile create`")
         }
         1 => config.active_profile = 0,
         n if config.active_profile >= n => {
@@ -513,7 +535,7 @@ fn get_active_profile(config: &mut Config) -> Result<&mut Profile> {
 /// Get the active modpack with error handling
 fn get_active_modpack(config: &mut Config) -> Result<&mut Modpack> {
     match config.modpacks.len() {
-        0 => bail!("There are no modpacks configured, add a modpack using `ferium modpack add`"),
+        0 => bail!("There are no modpacks configured, add a modpack using `gerium modpack add`"),
         1 => config.active_modpack = 0,
         n if n <= config.active_modpack => {
             println!(
@@ -533,7 +555,7 @@ fn get_active_modpack(config: &mut Config) -> Result<&mut Modpack> {
 fn check_empty_profile(profile: &Profile) -> Result<()> {
     ensure!(
         !profile.mods.is_empty(),
-        "Your currently selected profile is empty! Run `ferium help` to see how to add mods"
+        "Your currently selected profile is empty! Run `gerium help` to see how to add mods"
     );
     Ok(())
 }

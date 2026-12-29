@@ -28,10 +28,10 @@ pub static CURSEFORGE_API: LazyLock<furse::Furse> = LazyLock::new(|| {
 
 pub static MODRINTH_API: LazyLock<ferinth::Ferinth<()>> = LazyLock::new(|| {
     ferinth::Ferinth::<()>::new(
-        "ferium",
+        "gerium",
         // TODO: option_env!("CARGO_PKG_VERSION"),
         None,
-        Some("Discord: therookiecoder"),
+        Some("GitHub: AsjerS"),
     )
 });
 
@@ -39,6 +39,11 @@ pub static BASE_DIRS: LazyLock<BaseDirs> =
     LazyLock::new(|| BaseDirs::new().expect("Could not get OS specific directories"));
 
 pub static PROJECT_DIRS: LazyLock<ProjectDirs> = LazyLock::new(|| {
+    ProjectDirs::from("", "", "gerium").expect("Could not get OS specific directories")
+});
+
+/// Previous Ferium directories, used for config migration to Gerium
+pub static OLD_PROJECT_DIRS: LazyLock<ProjectDirs> = LazyLock::new(|| {
     ProjectDirs::from("", "", "ferium").expect("Could not get OS specific directories")
 });
 

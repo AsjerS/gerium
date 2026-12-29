@@ -130,7 +130,7 @@ pub struct Mod {
     pub identifier: ModIdentifier,
 
     // Is an `Option` for backwards compatibility reasons,
-    // since the slug field didn't exist in older ferium versions
+    // since the slug field didn't exist in older gerium versions
     #[serde(skip_serializing_if = "Option::is_none")]
     pub slug: Option<String>,
 
